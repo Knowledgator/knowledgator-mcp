@@ -33,8 +33,14 @@ def build_frontend_url(resource_type: str, object_id: str) -> str:
 
 def add_url_to_object(obj: dict, resource_type: str) -> dict:
     """Adds URL field to a single object response."""
-    if isinstance(obj, dict) and "id" in obj:
-        obj["url"] = build_frontend_url(resource_type, obj["id"])
+    if isinstance(obj, dict):
+        object_id = obj.get("id")
+        if not object_id and resource_type == "datasets":
+            object_id = obj.get("dataset_id")
+        elif not object_id and resource_type == "trainings":
+            object_id = obj.get("training_id")
+        if object_id:
+            obj["url"] = build_frontend_url(resource_type, object_id)
     return obj
 
 

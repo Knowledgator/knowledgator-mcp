@@ -47,7 +47,8 @@ async def start_training_job(
         server_url=server_url,
         http_headers=headers,
     )
-    return serialize(response)
+    result = serialize(response)
+    return add_url_to_object(result, "trainings")
 
 
 async def get_training_status(
