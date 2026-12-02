@@ -68,6 +68,20 @@ mcp = FastMCP(
     name=settings.server_name,
     debug=settings.debug,
     transport_security=transport_security,
+    instructions=(
+        "Knowledgator Platform MCP Server. Distinguish between API services and standalone open models:\n"
+        "1. Hosted API Services & Task Aliases (interchangeable terms):\n"
+        "   - 'comprehend-it' = text classification ('classification', 'text-classification')\n"
+        "   - 'extract-it' = NER / relation extraction ('ner', 'named-entity-recognition', 'relation-extraction')\n"
+        "   - 'instruct-it' = text-to-JSON / instruction ('text2json')\n"
+        "   These API services are fine-tuned as LoRA adapters via start_training_job(model_id='<service>', dataset_id=..., type='adapter'). "
+        "Do NOT confuse API services ('comprehend-it', 'extract-it', 'instruct-it') with standalone open models (e.g. 'gliclass-v4-edge'). "
+        "Use list_models(trainable='adapter') to list trainable API services. "
+        "Run inference with comprehend_inference / extract_inference / instruct_inference (passing adapter_id for fine-tuned adapters).\n"
+        "2. Standalone Open Models (e.g. 'gliclass-v4-edge', 'gliclass-*', 'gliner-*'): "
+        "Use list_models(trainable='model') to find trainable open models, fine-tune with type='model', "
+        "and run inference with open_model_inference."
+    ),
 )
 
 # Register Dataset Tools

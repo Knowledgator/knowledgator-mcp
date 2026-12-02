@@ -118,11 +118,17 @@ async def list_datasets(
 ) -> Dict[str, Any]:
     """Lists datasets on the Knowledgator platform with optional filtering.
 
+    Returned datasets include a `type` field indicating their task/service compatibility
+    (task names and service names are interchangeable):
+    - 'comprehend-it' <-> 'classification' / 'text-classification' (fine-tune via start_training_job(model_id='comprehend-it', type='adapter', ...))
+    - 'extract-it' <-> 'ner' / 'named-entity-recognition' / 'relation-extraction' (fine-tune via start_training_job(model_id='extract-it', type='adapter', ...))
+    - 'instruct-it' <-> 'text2json' / instruction (fine-tune via start_training_job(model_id='instruct-it', type='adapter', ...))
+
     Args:
         offset: Pagination offset (default: 0).
         limit: Maximum number of datasets to return (default: 20).
         name: Optional filter by dataset name.
-        dataset_type: Optional filter by service type ('ner', 'text-classification', 'relation-extraction').
+        dataset_type: Optional filter by task or service type: 'comprehend-it' (classification / text-classification), 'extract-it' (ner / relation-extraction), or 'instruct-it' (text2json).
         ctx: Optional FastMCP request context.
 
     Returns:

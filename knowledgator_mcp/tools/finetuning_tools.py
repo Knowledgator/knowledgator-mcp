@@ -24,11 +24,19 @@ async def start_training_job(
     Call this tool when user wants to TRAIN or FINE-TUNE a model on a dataset.
     Do NOT call get_training_status first - that requires an existing training_id.
 
+    CRITICAL - Choosing `model_id` and `type`:
+    - Hosted API Services ('comprehend-it', 'extract-it', 'instruct-it'):
+      These are fine-tuned as LoRA adapters. You MUST pass `type="adapter"` and
+      `model_id="comprehend-it"` (or "extract-it" / "instruct-it").
+      Do NOT use `comprehend-it-base` (non-trainable catalog entry) and do NOT use `type="model"` for API services.
+    - Standalone Open Models (e.g. 'gliclass-x-base', 'gliner-*'):
+      Pass `type="model"` (or check `list_models(trainable="model")`).
+
     Args:
-        model_id: Base model identifier to fine-tune.
-        dataset_id: Dataset identifier containing training samples.
+        model_id: Base model or API service identifier to fine-tune (e.g. 'comprehend-it', 'extract-it', 'instruct-it' for API adapters; 'gliclass-x-base' for full models).
+        dataset_id: Dataset identifier containing training samples (e.g. type 'comprehend-it' for classification).
         hyperparameters: Optional dictionary of training hyperparameters (seed, batch, learning_rate_mult, num_of_epochs).
-        type: Training job type ('model', 'adapter', 'qlora', 'dpo', 'sft'). Defaults to 'model'.
+        type: Training job type ('model', 'adapter'). Defaults to 'model'. MUST be 'adapter' when fine-tuning API services ('comprehend-it', 'extract-it', 'instruct-it').
         validation_dataset_id: Optional validation dataset identifier.
         ctx: Optional FastMCP request context.
 
@@ -143,11 +151,17 @@ async def list_models(
     Queries the Knowledgator platform foundation model catalog with pure server-side filtering.
     For user's custom-trained models and fine-tuned adapters, use list_trainings(status='completed').
 
+    IMPORTANT - API Services vs Base Models:
+    - To fine-tune hosted API services ('comprehend-it', 'extract-it', 'instruct-it'),
+      filter with `trainable='adapter'` (or pass `model_id='comprehend-it'` with `type='adapter'` to `start_training_job`).
+    - Do NOT confuse the trainable API service `'comprehend-it'` with `'comprehend-it-base'` (which is not trainable).
+    - To fine-tune standalone open models (e.g. GLiClass, GLiNER), filter with `trainable='model'`.
+
     Args:
         offset: Pagination offset (default: 0).
         limit: Maximum number of models to return (default: 20).
         object_type: Filter by object type ('adapter' for LoRA adapters, 'model' for full models).
-        trainable: Filter by trainable capability ('adapter' for models supporting adapter training, 'model' for full model training).
+        trainable: Filter by trainable capability ('adapter' for API services supporting LoRA adapter training, 'model' for full model training).
         inference: Filter by inference service ('open-models', 'comprehend-it', 'extract-it', 'instruct-it').
         type: Optional filter by architecture/model type (e.g. 'GLiClass', 'GLiFormer').
         name: Optional name filter substring.
@@ -218,7 +232,11 @@ async def get_model_details(
     - If 'type' is 'instruct-it': use instruct_inference with adapter_id
 
     The 'training_model' and 'training_adapter' fields indicate what training
-    types this model supports (for base models).
+    types this model supports (for base models / API services):
+    - If 'training_adapter' is True (e.g. 'comprehend-it', 'extract-it', 'instruct-it'):
+      fine-tune with start_training_job(..., type='adapter').
+    - If 'training_model' is True (e.g. standalone open models):
+      fine-tune with start_training_job(..., type='model').
 
     Args:
         model_id: Model identifier (base model or fine-tuned model ID).
