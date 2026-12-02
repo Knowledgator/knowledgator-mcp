@@ -21,9 +21,9 @@ def build_frontend_url(resource_type: str, object_id: str) -> str:
     """Constructs a frontend URL for a specific resource object."""
     base_url = settings.platform_frontend_url.rstrip("/")
     if resource_type == "datasets":
-        return f"{base_url}/datasets?id={object_id}"
+        return f"{base_url}/datasets?dataset_id={object_id}"
     elif resource_type == "trainings":
-        return f"{base_url}/fine-tuning?id={object_id}"
+        return f"{base_url}/fine-tuning?training_id={object_id}"
     elif resource_type == "data":
         return f"{base_url}/datasets?tab=rawData&raw_data_id={object_id}"
     elif resource_type == "models":
@@ -33,8 +33,14 @@ def build_frontend_url(resource_type: str, object_id: str) -> str:
 
 def add_url_to_object(obj: dict, resource_type: str) -> dict:
     """Adds URL field to a single object response."""
-    if isinstance(obj, dict) and "id" in obj:
-        obj["url"] = build_frontend_url(resource_type, obj["id"])
+    if isinstance(obj, dict):
+        object_id = obj.get("id")
+        if not object_id and resource_type == "datasets":
+            object_id = obj.get("dataset_id")
+        elif not object_id and resource_type == "trainings":
+            object_id = obj.get("training_id")
+        if object_id:
+            obj["url"] = build_frontend_url(resource_type, object_id)
     return obj
 
 

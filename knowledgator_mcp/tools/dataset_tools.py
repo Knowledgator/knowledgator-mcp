@@ -106,7 +106,7 @@ async def start_dataset_generation(
     )
     result = serialize(res)
     result["plan_id"] = plan_id
-    return result
+    return add_url_to_object(result, "datasets")
 
 
 async def list_datasets(
@@ -549,16 +549,19 @@ async def upload_dataset(
 
     logger.info("Successfully created dataset via SDK: %s", new_id)
 
-    return {
-        "status": "success",
-        "id": new_id,
-        "dataset_id": new_id,
-        "dataset_name": clean_name,
-        "sample_count": sample_count,
-        "dataset_type": normalized_type,
-        "format": "json",
-        "size_bytes": size_bytes,
-        "dataset_status": dataset_status,
-        "short_description": short_description,
-    }
+    return add_url_to_object(
+        {
+            "status": "success",
+            "id": new_id,
+            "dataset_id": new_id,
+            "dataset_name": clean_name,
+            "sample_count": sample_count,
+            "dataset_type": normalized_type,
+            "format": "json",
+            "size_bytes": size_bytes,
+            "dataset_status": dataset_status,
+            "short_description": short_description,
+        },
+        "datasets",
+    )
 
