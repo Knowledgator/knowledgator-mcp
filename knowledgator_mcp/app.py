@@ -8,7 +8,7 @@ from mcp.server.fastmcp import FastMCP
 
 from knowledgator_mcp.client import close_kg_client
 from knowledgator_mcp.config import settings
-from knowledgator_mcp.tools import dataset_tools, finetuning_tools, inference_tools
+from knowledgator_mcp.tools import dataset_tools, finetuning_tools, inference_tools, model_tools
 from mcp.server.transport_security import TransportSecuritySettings
 
 logger = logging.getLogger(__name__)
@@ -96,6 +96,10 @@ mcp.tool()(inference_tools.instruct_inference)
 mcp.tool()(inference_tools.extract_inference)
 mcp.tool()(inference_tools.comprehend_inference)
 mcp.tool()(inference_tools.open_model_inference)
+
+# Register Model Conversion Tools
+mcp.tool()(model_tools.convert_model_onnx)
+mcp.tool()(model_tools.get_model_conversion_status)
 
 
 @mcp.resource("config://app")
